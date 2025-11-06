@@ -1,11 +1,13 @@
 import { analyzeInputWithOpenAI } from '@/lib/openai'
+import { saveMessage, createUserSession } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 
-export const config = {
-  api: {
-    bodyParser: false
-  }
-}
+// Next.js 14 配置方式
+export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
+
+// 禁用body解析器，使用原生FormData
+// Next.js 14 默认支持FormData，无需额外配置
 
 export async function POST(request: Request) {
   if (request.method !== 'POST') {
@@ -67,7 +69,43 @@ export async function POST(request: Request) {
 
     const prompt = await analyzeInputWithOpenAI(input, language)
 
-    // 6. 返回结果 - 只返回prompt文本
+    // 6. 保存消息到Supabase数据库（异步执行，不阻塞响应）
+    const saveMessageToDB = async () => {
+      try {
+        // 生成用户ID（这里使用简单的会话ID，实际项目中可以使用认证系统）
+        const userId = 'user-' + Date.now().toString()
+        
+        // 保存用户消息
+        if (textInput?.trim()) {
+          await saveMessage({
+            content: textInput.trim(),
+            type: 'user',
+            timestamp: new Date(),
+            user_id: userId
+          })
+        }
+        
+        // 保存AI回复消息
+        await saveMessage({
+          content: prompt || '分析结果为空',
+          type: 'assistant',
+          timestamp: new Date(),
+          user_id: userId
+        })
+        
+        // 更新用户会话
+        await createUserSession(userId)
+        
+      } catch (error) {
+        console.error('保存消息到数据库失败:', error)
+        // 不抛出错误，避免影响主要功能
+      }
+    }
+    
+    // 异步保存消息，不等待完成
+    saveMessageToDB()
+
+    // 7. 返回结果 - 只返回prompt文本
     return new Response(prompt, {
       status: 200,
       headers: {

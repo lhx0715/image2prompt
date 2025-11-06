@@ -9,6 +9,7 @@ export interface Translations {
   uploadImageDescription: string;
   analyzingImage: string;
   sendMessage: string;
+  cancel: string;
   inputPlaceholder: string;
   remove: string;
   preview: string;
@@ -29,6 +30,7 @@ export const translations: Record<Language, Translations> = {
     uploadImageDescription: '上传一张图片开始对话',
     analyzingImage: '正在分析图片...',
     sendMessage: '发送消息',
+    cancel: '取消',
     inputPlaceholder: '输入消息或上传图片...',
     remove: '移除',
     preview: '预览',
@@ -51,6 +53,7 @@ export const translations: Record<Language, Translations> = {
     uploadImageDescription: 'Upload an image to start the conversation',
     analyzingImage: 'Analyzing image...',
     sendMessage: 'Send',
+    cancel: 'Cancel',
     inputPlaceholder: 'Type a message or upload an image...',
     remove: 'Remove',
     preview: 'Preview',

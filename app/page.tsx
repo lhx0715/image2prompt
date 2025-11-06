@@ -151,7 +151,7 @@ Start exploring! Upload an image or enter a description～`,
       
       setMessages(prev => [...prev, assistantMessage])
     } catch (error) {
-      if (error.name !== 'AbortError') {
+      if (error instanceof Error && error.name !== 'AbortError') {
         console.error('API调用失败:', error)
         const errorMessage: Message = {
           id: (Date.now() + 1).toString(),
